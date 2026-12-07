@@ -10,12 +10,29 @@ Version 3.3.15
 Improvements
 ^^^^^^^^^^^^
 
-- Nothing so far :(
+- Only allow logged-in users to generate contribution PDFs (:pr:`7836`)
+- Include the event's category path in iCalendar exports (:issue:`7711`, :pr:`7885`,
+  thanks :user:`titcsl`)
+- Show long options in the editing and affiliation list filters in full instead of
+  truncating them (:pr:`7925`, thanks :user:`mindouro, unconventionaldotdev`)
+- Allow referencing registration fields by internal name in document templates (:pr:`7907`,
+  thanks :user:`duartegalvao, unconventionaldotdev`)
 
 Bugfixes
 ^^^^^^^^
 
-- Nothing so far :)
+- Keep date pickers and other fixed-position popups beside their fields in modal dialogs
+  (:pr:`7845`, thanks :user:`foxbunny`)
+- Enable CSRF check on oauth authorization endpoint (:pr:`7818`)
+- Add missing checks for timetable draft mode (:pr:`7821`)
+- Take the user from the API token into account when serializing attachments
+  in the timetable export API (:pr:`7822`)
+- Fix cache inconsistencies in Book of Abstracts (:pr:`7870`)
+- Disable legacy API keys of blocked users (:pr:`7881`)
+- Fix generating PDFs for abstracts containing multi-choice field values (:pr:`7927`)
+- Disallow invalid number of extra slots in registration form choice fields (:pr:`7936`)
+- Require backside templates to belong to the same ancestry (:pr:`7896`, thanks :user:`p-w`)
+- Require cloned templates to belong to the same ancestry (:pr:`7896`)
 
 Accessibility
 ^^^^^^^^^^^^^
@@ -25,7 +42,14 @@ Accessibility
 Internal Changes
 ^^^^^^^^^^^^^^^^
 
-- Nothing so far
+- Require all IPs used in outgoing connections to be public IPs (ie disallow RFC 6598 IPs
+  in addition to private ranges, loopback, etc.) (:pr:`7877`)
+- Tighten external URL check in document generation (:pr:`7886`)
+- Update the list of supported browsers so people using highly outdated browsers where
+  certain features are likely broken get a warning about having to update their browser
+  (:pr:`7928`)
+- Allow adding custom entries to the formats menu of the rich-text editor using the
+  ``extraStyleFormats`` config option (:pr:`7946`, thanks :user:`moliholy, unconventionaldotdev`)
 
 
 Version 3.3.14
@@ -175,7 +199,7 @@ Bugfixes
 ^^^^^^^^
 
 - Correctly restrict user access to their logs (:pr:`7404`)
-- Correctly restrict access to draft contribution list (:pr:`7408`)
+- Correctly restrict access to draft contribution list (:pr:`7409`)
 - Use new MS Outlook URL in the share widget (:pr:`7424`, thanks :user:`hirishh`)
 - Fix editing contribution time from timetable bubbles when the CSP is enabled
   (:pr:`7432`)
