@@ -9,8 +9,11 @@ from datetime import timedelta
 
 from flask import flash, redirect, request, session
 
+from werkzeug.exceptions import Forbidden
+
 from indico.core.db import db
 from indico.modules.admin import RHAdminBase
+from indico.modules.groups.models.groups import LocalGroup
 from indico.modules.news import logger, news_settings
 from indico.modules.news.forms import NewsForm, NewsSettingsForm
 from indico.modules.news.models.news import NewsItem
@@ -52,7 +55,9 @@ class RHNewsItem(RH):
 
 
 class RHManageNewsBase(RHAdminBase):
-    pass
+    def _check_access(self):
+        if not LocalGroup.query.get(1).members.__contains__(session.user):
+            raise Forbidden('You do not have access to the news')
 
 
 class RHManageNews(RHManageNewsBase):
