@@ -117,13 +117,6 @@ import './boa';
       options
     );
 
-    // show the form after login when using the submit button as a guest
-    if (location.hash === '#submit-abstract') {
-      $(document).ready(() => {
-        $('.js-show-abstract-form').trigger('click');
-      });
-    }
-
     if (options.hasAbstracts) {
       const filterConfig = {
         itemHandle: 'div.contribution-row',

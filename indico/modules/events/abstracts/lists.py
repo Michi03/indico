@@ -254,7 +254,7 @@ class AbstractListGeneratorDisplay(AbstractListGeneratorBase):
 
     list_link_type = 'abstract_display'
     endpoint = '.display_reviewable_track_abstracts'
-    show_contribution_fields = False
+    show_contribution_fields = True
 
     def __init__(self, event, track):
         super().__init__(event)
