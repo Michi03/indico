@@ -75,17 +75,14 @@ class RHContributionDisplayBase(RHDisplayEventBase):
     }
 
     def _can_view_unpublished(self):
-        return (self.event.can_manage(session.user, permission='contributions') or
-                self.contrib.is_user_associated(session.user))
+        """Override to skip the published access check."""
+        return False
 
     def _check_access(self):
-        if not self.contrib.can_access(session.user):
+        if not self.contrib.can_access(session.user, allow_unpublished=self._can_view_unpublished()):
             # perform event access check since it may send the user to the access key or registration page
             RHDisplayEventBase._check_access(self)
             raise Forbidden
-        published = contribution_settings.get(self.event, 'published')
-        if not published and not self._can_view_unpublished():
-            raise NotFound(_('The contributions of this event have not been published yet.'))
 
     def _process_args(self):
         RHDisplayEventBase._process_args(self)
@@ -254,6 +251,7 @@ class RHContributionAuthor(RHContributionDisplayBase):
                            .filter(ContributionPersonLink.person_id == self.author.person_id,
                                    ContributionPersonLink.author_type != AuthorType.none)
                            .all())
+        author_contribs = [x for x in author_contribs if x.can_access(session.user)]
         return WPContributions.render_template('display/contribution_author.html', self.event,
                                                author=self.author, contribs=author_contribs)
 
@@ -340,10 +338,6 @@ class RHSubcontributionDisplay(RHDisplayEventBase):
             # perform event access check since it may send the user to the access key or registration page
             RHDisplayEventBase._check_access(self)
             raise Forbidden
-        published = contribution_settings.get(self.event, 'published')
-        if (not published and not self.event.can_manage(session.user, permission='contributions')
-                and not self.subcontrib.is_user_associated(session.user)):
-            raise NotFound(_('The contributions of this event have not been published yet.'))
 
     def _process_args(self):
         RHDisplayEventBase._process_args(self)

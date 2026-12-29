@@ -7,6 +7,8 @@
 
 # ruff: noqa: E501
 
+import re
+
 import pytest
 from markdown import Markdown
 
@@ -33,6 +35,7 @@ def test_escape(input, expected):
 @pytest.mark.parametrize(('input', 'expected'), (
     (r'\naughty', r'\protect $\\naughty$'),
     (r'\begin{naughty}', r'\protect $\\begin{naughty}$'),
+    (r'\begin{\naughty}', r'\protect $\\begin{\\naughty}$'),
     (r'\begin{equation}', r'\protect $\begin{equation}$'),
     (r'^^5cnaughty', r'\protect $\\naughty$'),
     ('^^\x1cnaughty', r'\protect $\\naughty$'),
@@ -70,6 +73,11 @@ def test_escape_math(input, expected):
 ))
 def test_resolve_carets(input, expected):
     assert _resolve_latex_carets(input) == expected
+
+
+def test_resolve_carets_raises():
+    with pytest.raises(ValueError, match=re.escape("Too many '^^' sequences in latex source")):
+        _resolve_latex_carets('^'*500 + 'a')
 
 
 @pytest.mark.parametrize(('input', 'expected'), (

@@ -125,7 +125,9 @@ def generate_event_component(
 
     if event.category and not event.category.is_root:
         separator = ' \N{RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK} '
-        component.add('categories', [separator.join(event.category.chain_titles[1:])])
+        # Outlook chokes on escaped commas, so we use a unicode lookalike (that does not need escaping)
+        fake_comma = '\N{FULLWIDTH COMMA}'
+        component.add('categories', [separator.join(event.category.chain_titles[1:]).replace(',', fake_comma)])
 
     # add contact information
     contact_info = event.contact_emails + event.contact_phones
@@ -188,6 +190,7 @@ def events_to_ical(
     scope: str | None = None,
     *,
     skip_access_check: bool = False,
+    calendar_name: str | None = None,
     method: str | None = None,
     organizer: tuple[str, str] | None = None
 ):
@@ -197,6 +200,7 @@ def events_to_ical(
     :param user: The user who needs to be able to access the events
     :param scope: If specified, use a more detailed timetable using the given scope
     :param skip_access_check: Do not perform access checks. Defaults to False.
+    :param calendar_name: Display name for the calendar subscription
     :param method: METHOD field of the iCalendar object
     :param organizer: ORGANIZER field of the iCalendar object
     """
@@ -207,11 +211,15 @@ def events_to_ical(
     calendar.add('version', '2.0')
     calendar.add('prodid', '-//CERN//INDICO//EN')
 
+    if calendar_name:
+        calendar.add('name', calendar_name)
+        calendar.add('x-wr-calname', calendar_name)
+
     if method:
         calendar.add('method', method)
 
     for event in events:
-        if not skip_access_check and not event.can_access(user):
+        if not skip_access_check and (not event.can_access(user) or not event.can_display(user)):
             continue
 
         if scope == CalendarScope.contribution and event.contributions_count > 0:
