@@ -56,7 +56,7 @@ class RHNewsItem(RH):
 
 class RHManageNewsBase(RHAdminBase):
     def _check_access(self):
-        if not LocalGroup.query.get(1).members.__contains__(session.user):
+        if session.user is None or not LocalGroup.query.get(1).members.__contains__(session.user):
             raise Forbidden('You do not have access to the news')
 
 
