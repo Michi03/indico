@@ -45,6 +45,7 @@ extensions = ['sphinx.ext.autodoc',
               'sphinx.ext.coverage',
               'sphinx.ext.imgmath',
               'sphinx.ext.intersphinx',
+              'sphinx.ext.extlinks',
               'sphinx_copybutton',
               'sphinx_inline_tabs',
               'sphinx_issues',
@@ -125,6 +126,10 @@ autodoc_default_flags = ['show-inheritance']
 intersphinx_mapping = {
     'python': ('https://docs.python.org/3.12/', None),
     'celery': ('http://docs.celeryproject.org/en/stable/', None),
+}
+
+extlinks = {
+    'ghsa': ('https://github.com/indico/indico/security/advisories/GHSA-%s', 'GHSA %s')
 }
 
 # -- Options for HTML output ---------------------------------------------------
@@ -266,11 +271,17 @@ mermaid_version = '10.2.3'
 mermaid_verbose = True
 
 redirects = {
-    'installation/production/centos': '../rpm',
-    'installation/production/debian': '../deb',
-    'installation/production/centos/apache': '../../rpm/apache',
-    'installation/production/centos/nginx': '../../rpm/nginx',
-    'installation/production/debian/apache': '../../deb/apache',
-    'installation/production/debian/nginx': '../../deb/nginx',
+    'installation/production/centos': '../',
+    'installation/production/centos/apache': '../../apache/',
+    'installation/production/centos/nginx': '../../nginx/',
+    'installation/production/rpm': '../',
+    'installation/production/rpm/apache': '../../apache/',
+    'installation/production/rpm/nginx': '../../nginx/',
+    'installation/production/debian': '../',
+    'installation/production/debian/apache': '../../apache/',
+    'installation/production/debian/nginx': '../../nginx/',
+    'installation/production/deb': '../',
+    'installation/production/deb/apache': '../../apache/',
+    'installation/production/deb/nginx': '../../nginx/',
     'installation/latex': '../pdf_generation',
 }

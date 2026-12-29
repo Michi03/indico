@@ -51,6 +51,14 @@ class RHDownloadPaperFile(RHPaperBase):
     normalize_url_spec = {
         'locators': {
             lambda self: self.file
+        },
+        'preserved_args': {'filename'},
+        'skipped_args': {'filename'},
+    }
+
+    normalize_url_spec_late = {
+        'locators': {
+            lambda self: self.file
         }
     }
 
@@ -130,8 +138,16 @@ class RHSelectContribution(RHCallForPapers):
         return jsonify_template('events/papers/display/select_contribution.html', contributions=self.contribs)
 
 
-class RHPapersUploadFile(UploadFileMixin, RHPapersBase):
+class RHPapersUploadFile(UploadFileMixin, RHPaperBase):
     """Upload a file for peer reviewing."""
+
+    PAPER_REQUIRED = False
+
+    def _check_paper_protection(self):
+        if self.paper:
+            return self.paper.can_access_timeline(session.user)
+        else:
+            return self.contribution.can_submit_proceedings(session.user)
 
     def get_file_context(self):
         return 'event', self.event.id, 'papers', 'uploads'
